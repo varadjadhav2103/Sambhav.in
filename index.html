@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Sambhavi Chandrashekar — Governance for Human Variation</title>
+    <meta name="description" content="The digital platform for Dr. Sambhavi Chandrashekar. Global authority on governance for human variation, accessible design, and organizational disability strategy.">
+    
+    <!-- Fonts: Cormorant Garamond & DM Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Skip Nav -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Homepage Nav (REQ-008) -->
+    <nav class="home-nav" id="home-nav">
+        <div class="logo-wrapper" onclick="router('home')">
+            <!-- SVG Logo Concept A -->
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:48px;height:48px;">
+                <rect x="1" y="1" width="34" height="34" stroke="#1A3C2E" stroke-width="1.5" fill="none"/>
+                <rect x="7" y="7" width="22" height="22" fill="#1A3C2E"/>
+                <rect x="13" y="13" width="10" height="10" fill="#FFFFFF"/>
+            </svg>
+            <div class="logo-text">
+                <h2>Dr. Sambhavi Chandrashekar</h2>
+                <span>Governance for Human Variation</span>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="#" onclick="router('about')">About</a>
+            <a href="#" onclick="router('book')">The Book</a>
+            <a href="#" onclick="router('speaking')">Speaking</a>
+            <a href="#" onclick="router('contact')">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Sticky Inner Nav (REQ-009) -->
+    <header id="sticky-header" class="hidden">
+        <div class="logo-wrapper" onclick="router('home')">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:30px;height:30px;">
+                <rect x="1" y="1" width="34" height="34" stroke="#1A3C2E" stroke-width="1.5" fill="none"/>
+                <rect x="7" y="7" width="22" height="22" fill="#1A3C2E"/>
+                <rect x="13" y="13" width="10" height="10" fill="#FFFFFF"/>
+            </svg>
+            <div class="logo-text">
+                <h2>Dr. Sambhavi Chandrashekar</h2>
+                <span>Governance for Human Variation</span>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="#" onclick="router('about')">About</a>
+            <a href="#" onclick="router('book')">The Book</a>
+            <a href="#" onclick="router('speaking')">Speaking</a>
+            <a href="#" onclick="router('research')">Research</a>
+            <a href="#" onclick="router('contact')">Contact</a>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- Content injected via JS -->
+    </main>
+
+    <!-- Footer Placeholder -->
+    <div id="global-footer"></div>
+
+    <!-- Nudges Containers -->
+    <div id="nudge-container"></div>
+
+    <!-- Philosophical Mark (Section 8.2) -->
+    <div class="philo-mark" role="complementary" aria-label="Philosophical Mark">
+        <div class="pm-equation">
+            <span class="pm-univ">∀</span>
+            <span class="pm-eq">≡</span>
+            <span class="pm-inf">∞</span>
+        </div>
+        <div class="pm-rule"></div>
+        <div class="pm-tag">Governance for Human Variation</div>
+        <div class="pm-tooltip">
+            In formal logic, the universal quantifier means for all. The equivalence symbol denotes logical equivalence. Infinity is infinity. The proposition: designing for the full range of human variation is not a constraint. It is the condition that unlocks infinite commercial and social possibility. This is not idealism. It is the most rigorous design challenge that exists.
+        </div>
+    </div>
+
+    <script>
+        // --- Data & State ---
+        const state = {
+            currentScreen: 'home',
+            diagnostic: { q1: null, q2: null, q3: null, result: null },
+            timers: { float: null, dots: null }
+        };
+
+        const roles = [
+            { slug: 'board', name: 'Board Director / C-Suite', offer: 'Quarterly Board Intelligence Brief', btn: 'Get the brief' },
+            { slug: 'access-pro', name: 'Accessibility / DEI Professional', offer: 'Governance Positioning Toolkit', btn: 'Get the toolkit' },
+            { slug: 'academic', name: 'Academic / Consultant', offer: 'Framework Reference and Research Base', btn: 'Get the framework' },
+            { slug: 'student', name: 'Student / Researcher', offer: 'Research Base and Thesis Support Pack', btn: 'Get the pack' },
+            { slug: 'policy', name: 'Policy Maker / Legal', offer: 'Regulatory Tracker and Jurisdiction Brief', btn: 'Get the brief' },
+            { slug: 'media', name: 'Journalist / Media', offer: null, btn: null }, // No form
+            { slug: 'unknown', name: 'Not Sure Yet', offer: '7-S Booklet and Self-Assessment', btn: 'Send them' }
+        ];
+
+        const articles = [
+            { slug: 'design-tax', title: 'The design tax, what inaccessible organizations are leaving on the table', cat: 'Commercial argument', time: '8 min', excerpt: 'Organizations spend significant budget on accommodations without asking whether better design would have eliminated the need...' },
+            { slug: '7s-blindspot', title: 'The 43-year blind spot in McKinsey\'s most-used framework', cat: 'Governance framework', time: '12 min', excerpt: 'Has shaped organizational design thinking since 1982. Never included disability as a design variable.' },
+            { slug: 'ai-gov', title: 'The AI Governance Window', cat: 'AI governance', time: '6 min', excerpt: 'Why AI procurement decisions made now determine organizational accessibility for the following decade.' }
+        ];
+
+        // --- Router ---
+        function router(screen, param = null) {
+            state.currentScreen = screen;
+            window.scrollTo(0, 0);
+            
+            // Toggle Navs
+            const homeNav = document.getElementById('home-nav');
+            const stickyNav = document.getElementById('sticky-header');
+            
+            if (screen === 'home') {
+                homeNav.classList.remove('hidden');
+                stickyNav.classList.add('hidden');
+            } else {
+                homeNav.classList.add('hidden');
+                stickyNav.classList.remove('hidden');
+            }
+
+            // Render Content
+            const main = document.getElementById('main-content');
+            main.innerHTML = ''; // Clear
+            
+            // Clear Nudges
+            clearNudges();
+
+            switch(screen) {
+                case 'home': renderHome(main); break;
+                case 'about': renderShared(main, 'About', 'WF-04'); break;
+                case 'book': renderShared(main, 'The Book', 'WF-05'); break;
+                case 'speaking': renderShared(main, 'Speaking & Events', 'WF-08'); break;
+                case 'research': renderShared(main, 'Research & Publications', 'WF-09'); break;
+                case 'contact': renderShared(main, 'Contact', 'WF-06'); break;
+                case 'ideas': renderIdeas(main); break;
+                case 'article': renderArticle(main, param); break;
+                default: 
+                    if (screen.startsWith('role/')) {
+                        const slug = screen.split('/')[1];
+                        renderRolePage(main, slug);
+                    }
+            }
+        }
+
+        // --- Render Functions ---
+
+        function renderHome(container) {
+            container.innerHTML = `
+                <div class="container">
+                    <div class="hero-grid">
+                        <div class="hero-left">
+                            <h1 class="hero-title">Designed for Everyone.<br>Governance for Human Variation.</h1>
+                            <div class="bio-strip">
+                                <div class="bio-img">Photo<br>Placeholder</div>
+                                <div>
+                                    <strong>Dr. Sambhavi Chandrashekar</strong><br>
+                                    <span class="muted" style="font-size:0.8rem">Co-author, WCAG 2.2<br>Global Authority on Disability Strategy</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hero-right">
+                            <p class="hero-q">Who are you here as?</p>
+                            <div class="role-list" role="list">
+                                ${roles.map((r, i) => `
+                                    <a href="#" class="tile" role="listitem" onclick="router('role/${r.slug}')" aria-label="Enter room: ${r.name}">
+                                        <span class="tile-name">${r.name}</span>
+                                        <span class="tile-arr">→</span>
+                                    </a>
+                                `).join('')}
+                            </div>
+                            <a href="#" class="home-esc" onclick="router('about')">Browse without selecting a room</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRolePage(container, slug) {
+            // Reset Diagnostic State when entering a new role
+            state.diagnostic = { q1: null, q2: null, q3: null, result: null };
+
+            const role = roles.find(r => r.slug === slug);
+            const isMedia = slug === 'media';
+            const isUnknown = slug === 'unknown';
+
+            let breadcrumb = `<div class="container-read"><div class="breadcrumb"><a href="#" onclick="router('home')">Home</a></div></div>`;
+            
+            // Unknown Page Specifics (WF-03f)
+            let opening = '';
+            let preDiagnostic = '';
+            
+            if (isUnknown) {
+                opening = `<p class="ropener">That is completely fine. Most people who changed how they think about this started here.</p>`;
+                preDiagnostic = `
+                    <div style="margin-bottom:3rem">
+                        <h3 style="margin-bottom:1rem">Three starting points</h3>
+                        <div class="art-card" onclick="router('role/board')">
+                            <span class="art-tag">Starting point one</span>
+                            <div class="art-title">"I read something that made me think." →</div>
+                            <div class="art-desc">The 7-S Reimagined Booklet makes the intellectual argument in twenty minutes.</div>
+                        </div>
+                        <div class="art-card" onclick="router('role/board')">
+                            <span class="art-tag">Starting point two</span>
+                            <div class="art-title">"Someone sent me this link." →</div>
+                            <div class="art-desc">The Self-Assessment tells you exactly where your organization stands right now.</div>
+                        </div>
+                        <div class="art-card" onclick="router('about')">
+                            <span class="art-tag">Starting point three</span>
+                            <div class="art-title">"I want to understand the full argument first." →</div>
+                            <div class="art-desc">Start with the About page, the intellectual case from the beginning.</div>
+                        </div>
+                    </div>
+                `;
+            } else if (isMedia) {
+                opening = `<p class="ropener">Immediate access to data, credentials, and contact information. No forms. No gates.</p>`;
+            } else {
+                opening = `<p class="ropener">You have been operating at the wrong altitude. The governance framework here repositions your function from compliance management to board-level design authority.</p>`;
+            }
+
+            // Media Page Content (WF-03a variant)
+            let mediaContent = '';
+            if (isMedia) {
+                mediaContent = `
+                    <div style="margin: 3rem 0">
+                        <h3>Data Points</h3>
+                        <div class="art-card">
+                            <strong>$13 Trillion</strong><br>
+                            <span class="muted">The disposable income of the disability community globally.</span><br>
+                            <span class="serif-italic muted">Source: Research Base, Chandrashekar et al., 2026</span>
+                        </div>
+                        <div class="art-card">
+                            <strong>76% Non-disclosure</strong><br>
+                            <span class="muted">Employees with disabilities do not disclose due to fear of bias.</span><br>
+                            <span class="serif-italic muted">Source: Accenture Disability Inclusion Study</span>
+                        </div>
+                        <div style="margin-top:2rem">
+                            <a href="#" class="btn">Download Press Kit (PDF)</a>
+                            <a href="#" class="btn" style="margin-left:1rem">Download Headshot</a>
+                        </div>
+                        <div style="margin-top:2rem; font-size:0.9rem">
+                            Media Enquiries: <a href="mailto:media@sambhavi.com" style="color:var(--g); text-decoration:underline">media@sambhavi.com</a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Diagnostic HTML
+            let diagnosticHTML = '';
+            if (!isMedia) {
+                const btnText = isUnknown ? 'Find my room →' : 'Find your starting point →';
+                diagnosticHTML = `
+                    <div class="diag-trigger">
+                        <button class="btn" id="diag-btn" onclick="toggleDiagnostic()">${btnText}</button>
+                    </div>
+                    <div id="diagnostic-tool" class="diag-container hidden">
+                        <div class="progress-wrap">
+                            <div class="prog-bar-bg"><div class="prog-bar-fill" id="prog-fill"></div></div>
+                            <div class="prog-hint" id="prog-hint"></div>
+                        </div>
+                        
+                        <div id="q1" class="q-block">
+                            <label class="q-label">1. Where does disability currently sit in your organization?</label>
+                            <div class="radio-group">
+                                ${['HR/Compliance', 'Limited function', 'ESG/DEI reporting', 'Starting at board level', 'Embedded intentionally', 'Individual/student/researcher'].map((opt, i) => 
+                                    `<label class="radio-opt"><input type="radio" name="q1" value="${String.fromCharCode(65+i)}" onchange="selQ(1, '${String.fromCharCode(65+i)}')"> ${opt}</label>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        <div id="q2" class="q-block hidden">
+                            <label class="q-label">2. What brought you here today?</label>
+                            <div class="radio-group">
+                                ${['A regulatory deadline', 'A business case I am trying to make', 'Investor pressure', 'Curiosity / Personal interest', 'Looking for a framework', 'Journalist / Media enquiry'].map((opt, i) => 
+                                    `<label class="radio-opt"><input type="radio" name="q2" value="${String.fromCharCode(65+i)}" onchange="selQ(2, '${String.fromCharCode(65+i)}')"> ${opt}</label>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        <div id="q3" class="q-block hidden">
+                            <label class="q-label">3. Which of these would represent progress for you?</label>
+                            <div class="radio-group">
+                                ${['A clear compliance checklist', 'A governance framework that works', 'Board-level buy-in', 'Academic citations', 'Investor-ready metrics', 'Press contact'].map((opt, i) => 
+                                    `<label class="radio-opt"><input type="radio" name="q3" value="${String.fromCharCode(65+i)}" onchange="selQ(3, '${String.fromCharCode(65+i)}')"> ${opt}</label>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        
+                        <button class="btn" id="submit-diag" onclick="showResult()" disabled>See my result →</button>
+
+                        <div id="result-block" class="result-block" aria-live="polite">
+                            <div class="r-profile" id="res-profile"></div>
+                            <div class="r-state" id="res-state"></div>
+                            <div class="r-look" id="res-look"></div>
+                            <div class="r-offer-box">
+                                <div class="r-offer-title">Primary Offer</div>
+                                <div id="res-offer"></div>
+                            </div>
+                        </div>
+
+                        <div id="email-capture" class="email-capture">
+                            <h3 class="ec-headline">${role.offer ? role.offer + ', want it?' : 'Stay updated'}</h3>
+                            <p class="ec-desc">Join others in your role receiving these insights.</p>
+                            <div class="erow">
+                                <input type="email" id="em-${slug}" placeholder="your@email.com" aria-label="Email address">
+                                <button class="btn" onclick="sub('${slug}')">${role.btn || 'Subscribe'}</button>
+                            </div>
+                            <div class="success-msg" id="esuc-${slug}">✓ On its way. Check your inbox.</div>
+                            ${!isUnknown && !isMedia ? `<div class="social-proof">Downloaded by professionals in your sector this week.</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Articles
+            let articlesHTML = '';
+            if (!isMedia) {
+                articlesHTML = `
+                    <div style="margin-top:4rem">
+                        <h3>Selected for this room</h3>
+                        ${articles.map(a => `
+                            <div class="art-card" onclick="router('article', '${a.slug}')">
+                                <span class="art-tag">${a.cat}</span>
+                                <div class="art-title">${a.title}</div>
+                                <div class="art-desc">${a.excerpt}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                ${breadcrumb}
+                <div class="container-read role-page">
+                    <span class="role-pill">${role.name}</span>
+                    <h1 class="rtitle">${role.name}</h1>
+                    ${opening}
+                    ${preDiagnostic}
+                    ${mediaContent}
+                    ${diagnosticHTML}
+                    ${articlesHTML}
+                    
+                    <div class="footer-nav">
+                        <a href="#" onclick="router('about')">About</a>
+                        <a href="#" onclick="router('book')">The Book</a>
+                        <a href="#" onclick="router('speaking')">Speaking</a>
+                        <a href="#" onclick="router('research')">Research</a>
+                        <a href="#" onclick="router('contact')">Contact</a>
+                    </div>
+                </div>
+            `;
+
+            // Activate Nudges for Role Pages
+            if (!isMedia) initNudges(slug);
+        }
+
+        function renderShared(container, title, wf) {
+            let content = '';
+            // Fix: Use router('home') instead of history.back() for reliability
+            const backBtn = '<a href="#" class="btn-outline" style="margin-bottom:2rem;display:inline-block;padding:0.5rem 1rem;font-size:0.8rem" onclick="router(\'home\')">← Home</a>';
+            
+            if (title === 'About') {
+                content = `
+                    <div class="about-photo">Photo Placeholder</div>
+                    <p>Dr. Sambhavi Chandrashekar is a global authority on governance for human variation. She co-authored WCAG 2.2 and leads the ARCHOVA framework development.</p>
+                    <blockquote class="ropener" style="margin-top:2rem">"Designing for the full range of human variation is not a constraint. It is the condition that unlocks infinite commercial and social possibility."</blockquote>
+                `;
+            } else if (title === 'The Book') {
+                content = `
+                    <span class="eyebrow">Forthcoming</span>
+                    <h2 style="font-size:2rem;margin-bottom:1rem">Designed for Everyone</h2>
+                    <p>The definitive guide to governance for human variation. Moving beyond compliance to architecture.</p>
+                    <div class="ec-inline">
+                        <h3>Be first when the book launches.</h3>
+                        <p class="muted" style="margin-bottom:1rem">Join the waitlist. You will hear before anyone else.</p>
+                        <div class="erow">
+                            <input type="email" placeholder="your@email.com">
+                            <button class="btn" onclick="alert('You are on the list.')">Join waitlist</button>
+                        </div>
+                    </div>
+                `;
+            } else if (title === 'Speaking & Events') {
+                content = `
+                    <p style="margin-bottom:2rem">Boards, executive teams, university leadership, policy forums. Every talk connects the governance argument to the audience's specific commercial or institutional reality.</p>
+                    <div class="speak-item">
+                        <span class="speak-tag">Keynote — 45 min</span>
+                        <div class="speak-title">The $13 Trillion Blind Spot</div>
+                        <div class="art-desc">The commercial case for designing organizations for human variation.</div>
+                    </div>
+                    <div class="speak-item">
+                        <span class="speak-tag">Keynote — 60 min</span>
+                        <div class="speak-title">The AI Governance Window</div>
+                        <div class="art-desc">Why AI procurement decisions made now determine organizational accessibility for the following decade.</div>
+                    </div>
+                    <div style="margin-top:2rem">
+                        Speaking enquiries: <a href="mailto:speaking@sambhavi.com" style="color:var(--g);text-decoration:underline">speaking@sambhavi.com</a>
+                    </div>
+                `;
+            } else if (title === 'Research & Publications') {
+                content = `
+                    <div class="ec-inline">
+                        <h3>Get the framework reference document.</h3>
+                        <p class="muted" style="margin-bottom:1rem">Full ARCHOVA architecture in practitioner format.</p>
+                        <div class="erow">
+                            <input type="email" placeholder="your@email.com">
+                            <button class="btn" onclick="alert('The framework document is on its way.')">Get the framework</button>
+                        </div>
+                    </div>
+                    <h3 style="margin-top:3rem">Selected publications</h3>
+                    <div class="speak-item">
+                        <span class="speak-tag">PhD Research · University of Toronto</span>
+                        <div class="speak-title">Building a Culture of Inclusion</div>
+                    </div>
+                    <div class="speak-item">
+                        <span class="speak-tag">University Business · December 2023</span>
+                        <div class="speak-title">Holistic Accessibility Implementation: A Systems Approach</div>
+                    </div>
+                `;
+            } else if (title === 'Contact') {
+                content = `
+                    <div class="contact-form">
+                        <div class="form-group">
+                            <label class="form-label">Reason for contact</label>
+                            <select class="form-select" id="c-reason" onchange="prefillContact()">
+                                <option value="">Select...</option>
+                                <option value="speaking">Speaking or keynote request</option>
+                                <option value="media">Interview or media enquiry</option>
+                                <option value="academic">Academic collaboration</option>
+                                <option value="consulting">Consulting or advisory</option>
+                                <option value="book">Question about the book</option>
+                                <option value="student">Student or thesis enquiry</option>
+                                <option value="other">Something else</option>
+                            </select>
+                            <div class="error-text" id="err-reason">Please select a reason.</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Message</label>
+                            <textarea class="form-textarea" id="c-msg"></textarea>
+                            <div class="error-text" id="err-msg">Please add a little more detail (min 20 chars).</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" id="c-email">
+                            <div class="error-text" id="err-email">Valid email required.</div>
+                        </div>
+                        <button class="btn" onclick="sendContact()">Send Message</button>
+                        <div class="cf-suc" id="c-suc">
+                            <h3>Thank you.</h3>
+                            <p>Your message has been received. Someone from Dr. Sambhavi's team will be in touch within 48 hours.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="container-read shared-page">
+                    <div class="breadcrumb">
+                        <a href="#" onclick="router('home')">Home</a> › <strong>${title}</strong>
+                    </div>
+                    ${backBtn}
+                    <h1 class="rtitle">${title}</h1>
+                    ${content}
+                    <div class="footer-nav">
+                        <a href="#" onclick="router('about')">About</a>
+                        <a href="#" onclick="router('book')">The Book</a>
+                        <a href="#" onclick="router('speaking')">Speaking</a>
+                        <a href="#" onclick="router('research')">Research</a>
+                        <a href="#" onclick="router('contact')">Contact</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderIdeas(container) {
+            container.innerHTML = `
+                <div class="container blog-layout">
+                    <div class="main-col">
+                        <h1 class="rtitle">Ideas & Arguments</h1>
+                        <p class="muted" style="margin-bottom:2rem">The intellectual work behind the framework. Read, push back, and add your thinking.</p>
+                        
+                        <div class="filter-tabs">
+                            <span class="ftab active">All</span>
+                            <span class="ftab">Commercial argument</span>
+                            <span class="ftab">AI governance</span>
+                            <span class="ftab">Framework</span>
+                        </div>
+
+                        ${articles.map(a => `
+                            <div class="article-card">
+                                <span class="art-tag">${a.cat} · ${a.time}</span>
+                                <h2 class="art-title" style="font-size:1.5rem;margin:0.5rem 0" onclick="router('article','${a.slug}')" style="cursor:pointer">${a.title}</h2>
+                                <p class="art-desc">${a.excerpt}</p>
+                                <div class="reactions">
+                                    <button class="r-btn" onclick="toggleReaction(this)">💡 Insightful 47</button>
+                                    <button class="r-btn" onclick="toggleReaction(this)">⚡ Challenging 12</button>
+                                    <button class="r-btn" onclick="toggleReaction(this)">🎯 Needed 31</button>
+                                </div>
+                                <button class="btn-outline" style="padding:0.25rem 0.75rem;font-size:0.75rem;border-radius:100px" onclick="toggleComments(this)">💬 8 comments</button>
+                                
+                                <div class="comment-section">
+                                    <div class="qc-input" contenteditable="true" placeholder="Add your thought..."></div>
+                                    <div class="tone-btns">
+                                        <button class="t-btn" onclick="selectTone(this)">Agree</button>
+                                        <button class="t-btn" onclick="selectTone(this)">Challenge</button>
+                                        <button class="t-btn" onclick="selectTone(this)">Question</button>
+                                    </div>
+                                    <button class="btn" style="padding:0.4rem 1rem;font-size:0.75rem" onclick="alert('Comment posted immediately.')">Post</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <aside class="sidebar">
+                        <div class="sidebar-widget">
+                            <h4 class="widget-title">Live Conversations</h4>
+                            <div class="live-item">
+                                <strong>MK</strong> on "Design tax"<br>
+                                <span class="live-meta">2 min ago</span>
+                            </div>
+                            <div class="live-item">
+                                <strong>RJ</strong> on "2032 deadline"<br>
+                                <span class="live-meta">14 min ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="sidebar-widget" style="background:var(--g);color:white">
+                            <h4 class="widget-title" style="color:white">Thought of the Week</h4>
+                            <p class="serif-italic" style="margin-bottom:1rem">"The organizations that govern for human variation now will own a market their competitors cannot reach."</p>
+                            <textarea class="qc-input" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.3);color:white" placeholder="Your response..."></textarea>
+                            <button class="btn" style="background:white;color:var(--g);width:100%;margin-top:0.5rem">Share</button>
+                        </div>
+                    </aside>
+                </div>
+            `;
+        }
+
+        function renderArticle(container, slug) {
+            const art = articles.find(a => a.slug === slug) || articles[0];
+            container.innerHTML = `
+                <div class="container-read">
+                    <div class="breadcrumb">
+                        <a href="#" onclick="router('home')">Home</a> › <a href="#" onclick="router('ideas')">Ideas</a> › <strong>${art.title.substring(0,40)}...</strong>
+                    </div>
+                    <a href="#" onclick="router('ideas')" style="font-size:0.8rem;color:var(--mu);display:block;margin-bottom:2rem">← Back to Ideas</a>
+                    
+                    <article class="article-body">
+                        <span class="art-tag">${art.cat}</span>
+                        <h1 style="font-size:2.5rem;margin:1rem 0">${art.title}</h1>
+                        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;border-bottom:1px solid var(--br);padding-bottom:1rem">
+                            <div style="width:40px;height:40px;background:var(--g);border-radius:50%"></div>
+                            <div>
+                                <strong>Dr. Sambhavi Chandrashekar</strong><br>
+                                <span class="muted" style="font-size:0.75rem">${art.time} read</span>
+                            </div>
+                        </div>
+                        
+                        <p>${art.excerpt}</p>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                        <h2>The Governance Gap</h2>
+                        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                        <blockquote class="ropener">"This is not idealism. It is the most rigorous design challenge that exists."</blockquote>
+                        <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam.</p>
+
+                        <div class="article-end-prompt">
+                            <h3 class="serif-italic">What does this argument change for you?</h3>
+                            <div class="prompt-options">
+                                <button class="p-opt" onclick="this.classList.toggle('selected')">It reframes my strategy</button>
+                                <button class="p-opt" onclick="this.classList.toggle('selected')">I need more data</button>
+                                <button class="p-opt" onclick="this.classList.toggle('selected')">I disagree with the premise</button>
+                                <button class="p-opt" onclick="this.classList.toggle('selected')">Something else →</button>
+                            </div>
+                            <p class="muted" style="font-size:0.75rem">No account required. Your response appears immediately.</p>
+                        </div>
+                    </article>
+                </div>
+            `;
+        }
+
+        // --- Logic Functions ---
+
+        function toggleDiagnostic() {
+            document.getElementById('diag-btn').classList.add('hidden');
+            document.getElementById('diagnostic-tool').classList.remove('hidden');
+            trackEvent('diagnostic_started');
+        }
+
+        function selQ(qNum, val) {
+            state.diagnostic[`q${qNum}`] = val;
+            
+            // Progress Bar
+            const pct = qNum * 33.33;
+            document.getElementById('prog-fill').style.width = `${pct}%`;
+            
+            // Hint Text
+            const hints = ['', 'One more after this.', 'Your result appears immediately below.', 'All answered, click to see your result.'];
+            document.getElementById('prog-hint').innerText = hints[qNum];
+
+            // Next Question Visibility
+            if (qNum < 3) {
+                document.getElementById(`q${qNum+1}`).classList.remove('hidden');
+            } else {
+                document.getElementById('submit-diag').disabled = false;
+            }
+            
+            // Media Redirect Check (Q2=F)
+            if (qNum === 2 && val === 'F') {
+                if(confirm("The Media and Journalist room is built for you. Go there now?")) {
+                    router('role/media');
+                }
+            }
+        }
+
+        function showResult() {
+            const { q1, q2, q3 } = state.diagnostic;
+            if (!q1 || !q2 || !q3) { alert('Please answer all three questions.'); return; }
+            
+            // Simple Logic Mockup based on BRD 5.3
+            let profile = 'Curious Arrival';
+            let stateLine = 'You are at the beginning of the governance journey.';
+            let lookFor = 'Look for foundational frameworks that connect disability to commercial value.';
+            let offer = '7-S Booklet and Self-Assessment';
+
+            if (q2 === 'F') profile = 'Media Access';
+            else if (q1 === 'A' && q2 === 'B') {
+                profile = 'Governance Catalyst';
+                stateLine = 'You have the business case but lack the structural authority.';
+                lookFor = 'Language to move upstream from compliance to design authority.';
+                offer = 'Quarterly Board Intelligence Brief';
+            }
+            else if (q1 === 'F') {
+                profile = 'Student Explorer';
+                stateLine = 'You are entering a field with almost no established research canon.';
+                lookFor = 'Thesis-ready research questions and literature maps.';
+                offer = 'Research Base and Thesis Support Pack';
+            }
+
+            document.getElementById('res-profile').innerText = profile;
+            document.getElementById('res-state').innerText = stateLine;
+            document.getElementById('res-look').innerText = lookFor;
+            document.getElementById('res-offer').innerText = offer;
+            
+            document.getElementById('result-block').classList.add('on');
+            document.getElementById('email-capture').classList.add('on');
+            
+            // Scroll to result
+            document.getElementById('result-block').scrollIntoView({ behavior: 'smooth' });
+            
+            trackEvent('diagnostic_completed', { profile });
+        }
+
+        function sub(role) {
+            const inp = document.getElementById(`em-${role}`);
+            if (!inp.value.includes('@')) {
+                inp.focus();
+                inp.style.borderColor = '#c0392b';
+                return;
+            }
+            inp.disabled = true;
+            document.querySelector(`#email-capture button`).disabled = true;
+            document.getElementById(`esuc-${role}`).classList.add('on');
+            trackEvent('email_capture_submitted');
+        }
+
+        function prefillContact() {
+            const reason = document.getElementById('c-reason').value;
+            const msg = document.getElementById('c-msg');
+            const templates = {
+                speaking: "Dear Dr. Chandrashekar,\n\nI am writing to explore the possibility of having you speak at [event name]...",
+                media: "Dear Dr. Chandrashekar,\n\nI am a journalist with [publication] and I am working on a piece about...",
+                academic: "Dear Dr. Chandrashekar,\n\nI am a researcher at [institution] interested in...",
+                consulting: "Dear Dr. Chandrashekar,\n\nI am exploring advisory engagement on...",
+                book: "Dear Dr. Chandrashekar,\n\nI have a question about Designed for Everyone...",
+                student: "Dear Dr. Chandrashekar,\n\nI am a student working on...",
+                other: "Dear Dr. Chandrashekar,\n\nI am reaching out because..."
+            };
+            if (templates[reason]) msg.value = templates[reason];
+        }
+
+        function sendContact() {
+            const reason = document.getElementById('c-reason').value;
+            const msg = document.getElementById('c-msg').value;
+            const email = document.getElementById('c-email').value;
+            
+            let valid = true;
+            if (!reason) { document.getElementById('err-reason').style.display='block'; valid=false; } else document.getElementById('err-reason').style.display='none';
+            if (msg.length < 20) { document.getElementById('err-msg').style.display='block'; valid=false; } else document.getElementById('err-msg').style.display='none';
+            if (!email.includes('@')) { document.getElementById('err-email').style.display='block'; valid=false; } else document.getElementById('err-email').style.display='none';
+            
+            if (valid) {
+                document.getElementById('c-suc').classList.add('on');
+                trackEvent('contact_form_submitted');
+            }
+        }
+
+        function toggleReaction(btn) {
+            btn.classList.toggle('reacted');
+            // Mock count update
+            const text = btn.innerText;
+            const num = parseInt(text.match(/\d+/)[0]);
+            const newNum = btn.classList.contains('reacted') ? num + 1 : num - 1;
+            btn.innerText = text.replace(/\d+/, newNum);
+        }
+
+        function toggleComments(btn) {
+            const section = btn.nextElementSibling;
+            section.classList.toggle('open');
+            if (section.classList.contains('open')) section.querySelector('.qc-input').focus();
+        }
+
+        function selectTone(btn) {
+            btn.parentElement.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // --- Nudges ---
+        function initNudges(slug) {
+            // Scroll Dots
+            const dotsContainer = document.createElement('div');
+            dotsContainer.className = 'scroll-dots';
+            dotsContainer.innerHTML = `
+                <span class="sdot-label">Keep reading</span>
+                <div class="sdot active"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div>
+            `;
+            document.getElementById('nudge-container').appendChild(dotsContainer);
+            
+            let dotIdx = 0;
+            // Clear existing interval if any
+            if(state.timers.dots) clearInterval(state.timers.dots);
+            
+            state.timers.dots = setInterval(() => {
+                if (state.currentScreen !== `role/${slug}`) { clearInterval(state.timers.dots); return; }
+                const dots = document.querySelectorAll('.sdot');
+                dots.forEach(d => d.classList.remove('active'));
+                dots[dotIdx].classList.add('active');
+                dotIdx = (dotIdx + 1) % 4;
+            }, 2200);
+
+            // Float Button
+            if(state.timers.float) clearTimeout(state.timers.float);
+            
+            state.timers.float = setTimeout(() => {
+                if (state.currentScreen !== `role/${slug}`) return;
+                const btn = document.createElement('div');
+                btn.className = 'float-btn visible';
+                btn.innerHTML = `
+                    <div class="float-tooltip">6 more rooms to explore</div>
+                    <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+                `;
+                btn.onclick = () => router('home');
+                document.body.appendChild(btn);
+            }, 90000); // 90s as per spec
+        }
+
+        function clearNudges() {
+            document.getElementById('nudge-container').innerHTML = '';
+            const existingFloat = document.querySelector('.float-btn');
+            if (existingFloat) existingFloat.remove();
+            if(state.timers.dots) clearInterval(state.timers.dots);
+            if(state.timers.float) clearTimeout(state.timers.float);
+        }
+
+        // --- Analytics Mock ---
+        function trackEvent(name, params = {}) {
+            console.log(`GA4 Event: ${name}`, params);
+        }
+
+        // --- Init ---
+        window.onload = () => {
+            router('home');
+            
+            // Sticky Nav Scroll Listener
+            window.addEventListener('scroll', () => {
+                const hdr = document.getElementById('sticky-header');
+                if (window.scrollY > 20) hdr.classList.add('scrolled');
+                else hdr.classList.remove('scrolled');
+            });
+        };
+
+    </script>
+</body>
+</html>
